@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Room - Kick</title>
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --board: #fbfbf7;
+      --ink: #25272d;
+      --muted: #737782;
+      --line: #ded8cc;
+      --soft: #f7f3ea;
+      --yellow: #fff3a8;
+      --yellow-deep: #8b5d00;
+      --blue: #d5efff;
+      --pink: #ffdce9;
+      --mint: #dff6e5;
+      --lavender: #e7ddff;
+      --coral: #ffd3ca;
+      --white: #ffffff;
+      --shadow: 0 18px 50px rgba(26, 31, 44, 0.12);
+      --card-shadow: 0 10px 26px rgba(20, 24, 35, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255,243,168,.54), transparent 25%),
+        radial-gradient(circle at 88% 10%, rgba(213,239,255,.66), transparent 22%),
+        radial-gradient(circle at 80% 90%, rgba(255,220,233,.55), transparent 30%),
+        var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; border: 0; }
+
+    .app {
+      width: min(1440px, calc(100vw - 28px));
+      margin: 14px auto;
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      min-height: calc(100vh - 28px);
+      background: rgba(255,255,255,.52);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .rail {
+      padding: 18px 12px;
+      background: rgba(248,244,235,.72);
+      border-right: 1px solid rgba(222,216,204,.74);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: #20232b;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -.08em;
+      box-shadow: 0 16px 28px rgba(32,35,43,.2);
+      transform: rotate(-2deg);
+      flex: 0 0 auto;
+    }
+
+    .rail-nav {
+      width: 100%;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+    }
+
+    .rail-item {
+      width: 84px;
+      min-height: 78px;
+      padding: 10px 8px;
+      border-radius: 24px;
+      background: transparent;
+      color: #7a7f89;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      transition: .18s ease;
+    }
+
+    .rail-item:hover {
+      background: rgba(255,255,255,.55);
+      transform: translateY(-1px);
+    }
+
+    .rail-item.active {
+      background: #fff;
+      color: #25272d;
+      box-shadow: 0 16px 36px rgba(20,24,35,.12);
+    }
+
+    .rail-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+    }
+
+    .rail-icon svg {
+      width: 30px;
+      height: 30px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rail-label {
+      font-size: 16px;
+      font-weight: 760;
+      letter-spacing: -.04em;
+    }
+
+    .main {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.14;
+      letter-spacing: -.07em;
+    }
+
+    .title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -.03em;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(222,216,204,.88);
+      color: #535966;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+    }
+
+    .badge.urgent {
+      background: #fff4d8;
+      border-color: #ead092;
+      color: #805300;
+    }
+
+    .badge.good {
+      background: #e9f8ee;
+      border-color: #bde8cd;
+      color: #167047;
+    }
+
+    .board {
+      position: relative;
+      min-height: 780px;
+      border: 12px solid #e4e0d8;
+      border-radius: 30px;
+      padding: 24px;
+      background:
+        linear-gradient(90deg, rgba(37,39,45,.035) 1px, transparent 1px),
+        linear-gradient(rgba(37,39,45,.035) 1px, transparent 1px),
+        var(--board);
+      background-size: 36px 36px;
+      box-shadow: inset 0 0 0 1px #c8c3b9, 0 20px 42px rgba(26,31,44,.1);
+      overflow: hidden;
+    }
+
+    .center-wrap {
+      min-height: 710px;
+      display: grid;
+      place-items: center;
+    }
+
+    .screen {
+      width: min(960px, 100%);
+      display: none;
+      animation: show .22s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes show {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-card,
+    .step-card,
+    .done-card {
+      position: relative;
+      background: #fff;
+      border: 1px solid rgba(37,39,45,.08);
+      border-radius: 32px;
+      box-shadow: var(--card-shadow);
+      padding: 38px;
+      overflow: hidden;
+    }
+
+    .intro-card::before,
+    .step-card::before,
+    .done-card::before {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(37,39,45,.16);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.10);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--yellow-deep);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      margin-bottom: 10px;
+    }
+
+    .intro-card h2,
+    .done-card h2 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.2;
+      letter-spacing: -.08em;
+    }
+
+    .intro-card p,
+    .done-card p {
+      margin: 14px 0 0;
+      max-width: 680px;
+      color: #626873;
+      font-size: 16px;
+      line-height: 1.75;
+      font-weight: 620;
+      letter-spacing: -.035em;
+    }
+
+    .start-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .start-chip {
+      min-height: 116px;
+      padding: 16px 12px;
+      border-radius: 20px;
+      background: #f6f3eb;
+      border: 1px solid rgba(222,216,204,.78);
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .start-chip strong {
+      font-size: 14px;
+      letter-spacing: -.045em;
+    }
+
+    .start-chip span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+
+    .btn-row {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border-radius: 15px;
+      padding: 12px 16px;
+      font-weight: 900;
+      letter-spacing: -.035em;
+      transition: .18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn.primary {
+      background: #25272d;
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(37,39,45,.18);
+    }
+
+    .btn.soft {
+      background: var(--yellow);
+      color: #2f2b17;
+      border: 1px solid rgba(219,188,63,.45);
+    }
+
+    .btn.ghost {
+      background: rgba(255,255,255,.72);
+      color: #343740;
+      border: 1px solid rgba(222,216,204,.82);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 13px;
+      margin-top: 24px;
+    }
+
+    .topic-card {
+      position: relative;
+      min-height: 180px;
+      padding: 18px;
+      border-radius: 12px 24px 24px 24px;
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+      text-align: left;
+      color: #343943;
+      transition: .18s ease;
+      overflow: hidden;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px) rotate(0deg) !important;
+      box-shadow: 0 16px 30px rgba(20,24,35,.12);
+    }
+
+    .topic-card::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(37,39,45,.16);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.10);
+    }
+
+    .topic-card .status {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #25272d;
+      font-size: 13px;
+    }
+
+    .topic-card h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+      letter-spacing: -.06em;
+    }
+
+    .topic-card p {
+      margin: 0;
+      color: #555c68;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+
+    .topic-card small {
+      display: block;
+      margin-top: 14px;
+      color: #343943;
+      font-size: 11px;
+      font-weight: 900;
+      opacity: .72;
+    }
+
+    .yellow { background: var(--yellow); transform: rotate(-1deg); }
+    .pink { background: var(--pink); transform: rotate(.8deg); }
+    .blue { background: var(--blue); transform: rotate(-.6deg); }
+    .mint { background: var(--mint); transform: rotate(.7deg); }
+    .lavender { background: var(--lavender); transform: rotate(-.8deg); }
+
+    .progress-area {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f6f3eb;
+      border: 1px solid rgba(222,216,204,.78);
+      color: #525862;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .step-count {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(37,39,45,.08);
+      overflow: hidden;
+    }
+
+    .progress-bar i {
+      display: block;
+      height: 100%;
+      width: 20%;
+      border-radius: inherit;
+      background: #25272d;
+      transition: width .25s ease;
+    }
+
+    .question-note {
+      padding: 28px;
+      border-radius: 12px 26px 26px 26px;
+      background: var(--yellow);
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+      position: relative;
+    }
+
+    .question-note::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(37,39,45,.16);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.10);
+    }
+
+    .question-note h2 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.28;
+      letter-spacing: -.075em;
+    }
+
+    .question-note p {
+      margin: 12px 0 0;
+      color: #5f4f1c;
+      font-size: 14px;
+      font-weight: 740;
+      line-height: 1.65;
+      letter-spacing: -.035em;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .option {
+      position: relative;
+      min-height: 104px;
+      padding: 17px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: 0 8px 20px rgba(20,24,35,.06);
+      text-align: left;
+      display: grid;
+      gap: 8px;
+      transition: .18s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 25px rgba(20,24,35,.1);
+    }
+
+    .option.selected {
+      border-color: #25272d;
+      box-shadow: 0 0 0 3px rgba(37,39,45,.09), 0 13px 25px rgba(20,24,35,.1);
+    }
+
+    .option.selected::after {
+      content: "선택";
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #25272d;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .option strong {
+      font-size: 15px;
+      letter-spacing: -.045em;
+    }
+
+    .option span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+
+    .response-row {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #f6f3eb;
+      border: 1px solid rgba(222,216,204,.76);
+    }
+
+    .response-row strong {
+      font-size: 13px;
+      letter-spacing: -.035em;
+    }
+
+    .members {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #25272d;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,.08);
+    }
+
+    .agreement {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 24px;
+      background: #fff;
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+    }
+
+    .agreement label {
+      display: block;
+      margin-bottom: 10px;
+      color: #343943;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .agreement textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid #ddd7ca;
+      border-radius: 18px;
+      background: #fff;
+      padding: 14px;
+      color: var(--ink);
+      resize: vertical;
+      outline: 0;
+      line-height: 1.58;
+      letter-spacing: -.035em;
+      transition: .18s ease;
+    }
+
+    .agreement textarea:focus {
+      border-color: #25272d;
+      box-shadow: 0 0 0 4px rgba(37,39,45,.08);
+    }
+
+    .step-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .summary-card {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: 0 8px 20px rgba(20,24,35,.055);
+    }
+
+    .summary-card strong {
+      font-size: 14px;
+      letter-spacing: -.04em;
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: #626873;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+
+    .mini-badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #e9f8ee;
+      color: #167047;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25,27,33,.36);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      width: min(720px, 100%);
+      max-height: min(84vh, 820px);
+      overflow: auto;
+      background: #fffefa;
+      border-radius: 28px;
+      box-shadow: 0 26px 90px rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.85);
+      padding: 24px;
+      animation: modalIn .18s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(12px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 23px;
+      letter-spacing: -.06em;
+    }
+
+    .modal-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -.03em;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #f2efe8;
+      color: #4a4d55;
+      font-size: 20px;
+    }
+
+    .report-preview {
+      padding: 18px;
+      border-radius: 20px;
+      background: #f6f3eb;
+      border: 1px solid #ded8cc;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.72;
+      color: #373b44;
+      letter-spacing: -.03em;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #25272d;
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(0,0,0,.24);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+      z-index: 30;
+      font-size: 14px;
+      letter-spacing: -.03em;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1040px) {
+      .start-grid, .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .option-grid { grid-template-columns: 1fr; }
+      .summary-card { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .rail { display: none; }
+      .main { padding: 16px; }
+      .board { border-width: 8px; padding: 16px; }
+      .intro-card, .step-card, .done-card { padding: 26px; }
+      .intro-card h2, .done-card h2 { font-size: 31px; }
+      .question-note h2 { font-size: 26px; }
+      .topbar { flex-direction: column; }
+      .badges { justify-content: flex-start; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body data-page="kick">
+  <div class="app">
+    <aside class="rail" aria-label="좌측 메뉴">
+      <div class="logo">PR</div>
+      <nav class="rail-nav nav" aria-label="메인 메뉴">
+        <a class="rail-item" href="project_room_home_linked.html" aria-label="Home">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h5v-5h4v5h5v-9.5"/></svg></span>
+          <span class="rail-label nav-label">Home</span>
+        </a>
+        <a class="rail-item active" href="project_room_kick_linked.html" aria-label="Kick">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M6 4h10l2 2v14H6z"/><path d="M16 4v4h4"/><path d="M8.5 14.5l2.5 2.5L16 12"/><path d="M7 7h5"/></svg></span>
+          <span class="rail-label nav-label">Kick</span>
+        </a>
+        <a class="rail-item" href="project_room_meet_linked.html" aria-label="Meet">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M5 7.5h14a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H11l-4.5 4v-4H5a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></span>
+          <span class="rail-label nav-label">Meet</span>
+        </a>
+        <a class="rail-item" href="project_room_log_linked.html" aria-label="Log">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="m14 4 6 6"/><path d="M12 6l6 6-9 9H3v-6z"/><path d="M5 19l4-1"/></svg></span>
+          <span class="rail-label nav-label">Log</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div class="title">
+          <h1>Kickoff Flow</h1>
+          <p>한 번에 하나씩, 팀 운영 기준을 합의하는 가이드형 화면입니다.</p>
+        </div>
+        <div class="badges">
+          <span class="badge urgent" id="statusBadge">● 주제 선택</span>
+          <span class="badge" id="responseBadge">6명 중 0명 응답</span>
+          <span class="badge good" id="completeBadge">0/5 합의 완료</span>
+        </div>
+      </section>
+
+      <section class="board" aria-label="킥오프 합의 플로우">
+        <div class="center-wrap">
+          <section class="screen" id="startScreen">
+            <article class="intro-card">
+              <div class="kicker">★ 처음 PM을 맡은 팀을 위한 시작점</div>
+              <h2>우리 팀이 일하는 방식을 먼저 맞춰볼까요?</h2>
+              <p>프로젝트가 시작되기 전에 목표, PM 역할, 의사결정 방식, 회의 룰을 정해두면 PM이 모든 판단을 혼자 떠안지 않아도 됩니다.</p>
+
+              <div class="start-grid">
+                <div class="start-chip"><strong>1. 목표 합의</strong><span>이번 프로젝트에서 가장 중요한 기준 정하기</span></div>
+                <div class="start-chip"><strong>2. PM 역할</strong><span>PM이 어디까지 결정할 수 있는지 정하기</span></div>
+                <div class="start-chip"><strong>3. 의사결정</strong><span>의견이 갈릴 때 판단 기준 정하기</span></div>
+                <div class="start-chip"><strong>4. 회의 룰</strong><span>회의 전후 꼭 지킬 약속 정하기</span></div>
+                <div class="start-chip"><strong>5. 갈등 대응</strong><span>충돌이나 지연이 생겼을 때 대응 방식 정하기</span></div>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn primary" id="startFlow">킥오프 합의 시작하기</button>
+                <button class="btn ghost" id="goTopicSelect">주제 먼저 고르기</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="screen active" id="topicScreen">
+            <article class="intro-card">
+              <div class="kicker">★ Kickoff Board</div>
+              <h2>오늘 어떤 기준부터 맞춰볼까요?</h2>
+              <p>필요한 합의 주제를 먼저 선택해 주세요. 처음에는 목표 합의부터 시작하면 팀의 방향을 더 쉽게 맞출 수 있습니다.</p>
+
+              <div class="topic-grid" id="topicGrid"></div>
+
+              <div class="btn-row">
+                <button class="btn primary" id="continueNext">추천 순서로 시작하기</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="screen" id="stepScreen">
+            <article class="step-card">
+              <div class="progress-area">
+                <div class="step-top">
+                  <span class="step-label" id="stepLabel">Step 1/5 · 목표 합의</span>
+                  <span class="step-count" id="stepCount">0/5 합의 완료</span>
+                </div>
+                <div class="progress-bar"><i id="progressBar"></i></div>
+              </div>
+
+              <div class="question-note" id="questionNote">
+                <h2 id="questionTitle">우리 팀은 이번 프로젝트에서 무엇을 가장 우선하나요?</h2>
+                <p id="questionDesc">서로 기대하는 결과물이 다르면 중간에 우선순위가 흔들릴 수 있어요. 가장 중요한 기준을 먼저 맞춰보세요.</p>
+              </div>
+
+              <div class="option-grid" id="optionGrid"></div>
+
+              <div class="response-row">
+                <strong id="responseText">6명 중 5명 응답 완료</strong>
+                <div class="members" id="memberList"></div>
+              </div>
+
+              <div class="agreement">
+                <label for="agreementText">추천 합의 문장</label>
+                <textarea id="agreementText"></textarea>
+              </div>
+
+              <div class="step-actions">
+                <button class="btn ghost" id="prevStep">이전</button>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn soft" id="saveOnly">문장 저장</button>
+                  <button class="btn primary" id="confirmStep">이대로 확정하기</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="screen" id="completeOneScreen">
+            <article class="done-card">
+              <div class="kicker">✓ 합의 완료</div>
+              <h2 id="completeOneTitle">목표 합의가 완료됐어요</h2>
+              <p id="completeOneDesc">다음은 PM 역할 범위를 정해볼 차례입니다. 이 기준은 이후 Home의 오늘 체크와 Meet의 회의 룰에 함께 반영할 수 있습니다.</p>
+              <div class="btn-row">
+                <button class="btn primary" id="nextStep">다음 단계 진행하기</button>
+                <button class="btn ghost" id="backToTopics">주제 목록 보기</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="screen" id="summaryScreen">
+            <article class="done-card">
+              <div class="kicker">✓ Kickoff 완료</div>
+              <h2>우리 팀의 운영 기준이 정리됐어요</h2>
+              <p>확정된 기준은 팀원에게 공유하거나, Home의 오늘 체크와 Meet의 회의 기본 룰에 반영할 수 있습니다.</p>
+
+              <div class="summary-list" id="summaryList"></div>
+
+              <div class="btn-row">
+                <button class="btn primary" id="applyHome">Home에 반영하기</button>
+                <button class="btn soft" id="applyMeet">Meet 회의 룰로 적용하기</button>
+                <button class="btn ghost" id="openReport">공유 문서 보기</button>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="reportTitle">킥오프 합의 공유 문서</h2>
+          <p>현재 확정된 팀 운영 기준을 팀원에게 공유할 수 있는 형태로 정리했습니다.</p>
+        </div>
+        <button class="close-btn" id="closeReport">×</button>
+      </div>
+      <div class="report-preview" id="reportPreview"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="closeReport2">닫기</button>
+        <button class="btn soft" id="copyReport">내용 복사하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었습니다</div>
+
+  <script>
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+
+    const steps = [
+      {
+        key: 'goal',
+        name: '목표 합의',
+        short: '목표',
+        color: 'var(--yellow)',
+        title: '우리 팀은 이번 프로젝트에서 무엇을 가장 우선하나요?',
+        desc: '서로 기대하는 결과물이 다르면 중간에 우선순위가 흔들릴 수 있어요. 가장 중요한 기준을 먼저 맞춰보세요.',
+        response: '6명 중 5명 응답 완료',
+        members: ['민', '현', '문', '앱', '디'],
+        draft: '우리 팀은 실제 사용자 검증을 우선하고, 포트폴리오 완성도는 검증 결과를 바탕으로 높이기로 했어요.',
+        topicDesc: '이번 프로젝트에서 가장 중요한 기준 정하기',
+        options: [
+          ['실제 사용자 검증', '인터뷰, UT, 설문 등으로 실제 문제를 확인해요.'],
+          ['포트폴리오 완성도', '완성도 높은 화면과 설득력 있는 스토리를 우선해요.'],
+          ['빠른 MVP 구현', '작게 만들고 빠르게 테스트하는 것을 우선해요.'],
+          ['BM 가능성', '운영진이나 교육기관이 돈을 낼 수 있는 구조까지 고려해요.']
+        ]
+      },
+      {
+        key: 'role',
+        name: 'PM 역할 합의',
+        short: 'PM 역할',
+        color: 'var(--pink)',
+        title: 'PM은 어디까지 결정할 수 있나요?',
+        desc: 'PM은 팀원을 지시하는 사람이 아니라, 프로젝트가 흐트러지지 않도록 기준과 흐름을 정리하는 역할이에요.',
+        response: '6명 중 4명 응답 완료',
+        members: ['민', '현', '문', '앱'],
+        draft: 'PM은 일정과 회의 흐름을 관리하고, 의견이 갈릴 때 근거를 바탕으로 우선순위를 제안할 수 있어요.',
+        topicDesc: 'PM이 어디까지 결정할 수 있는지 정하기',
+        options: [
+          ['회의와 일정 관리', '회의 안건, 일정, 마감일을 정리해요.'],
+          ['우선순위 제안', '기능과 작업의 우선순위를 정리해 팀에 제안해요.'],
+          ['최종안 정리', '의견이 갈릴 때 선택지를 요약하고 최종안을 제안해요.'],
+          ['기능 범위 조정 제안', '일정이 밀리면 MVP 범위를 줄이는 안을 제안해요.']
+        ]
+      },
+      {
+        key: 'decision',
+        name: '의사결정 방식 합의',
+        short: '의사결정',
+        color: 'var(--blue)',
+        title: '의견이 갈릴 때 어떤 기준으로 결정하나요?',
+        desc: '결정 기준이 없으면 같은 논의를 반복하게 돼요. 우리 팀이 따를 판단 기준을 정해두세요.',
+        response: '6명 중 3명 응답 완료',
+        members: ['민', '현', '앱'],
+        draft: '의견이 갈릴 때는 사용자 근거와 실험 가능성을 먼저 보고, 그래도 어렵다면 멘토에게 판단 기준을 질문해요.',
+        topicDesc: '의견이 갈릴 때 판단 기준 정하기',
+        options: [
+          ['사용자 근거 중심', '인터뷰, 설문, UT 결과가 더 명확한 안을 우선해요.'],
+          ['빠른 실험 중심', '완성도보다 검증 가능한 최소 범위를 우선해요.'],
+          ['개발 가능성 중심', '제한된 기간 안에 만들 수 있는 안을 우선해요.'],
+          ['멘토 피드백 후 결정', '팀 안에서 결정이 어렵다면 멘토에게 기준을 물어봐요.']
+        ]
+      },
+      {
+        key: 'meeting',
+        name: '회의 룰 합의',
+        short: '회의 룰',
+        color: 'var(--mint)',
+        title: '회의가 흐려지지 않으려면 어떤 약속이 필요할까요?',
+        desc: '회의가 끝난 뒤에도 “그래서 누가 뭘 하기로 했지?”가 남지 않도록 기본 룰을 정해요.',
+        response: '6명 중 2명 응답 완료',
+        members: ['민', '현'],
+        draft: '회의 전 안건을 공유하고, 회의 후에는 결정사항·담당자·마감일을 반드시 남겨요.',
+        topicDesc: '회의 전후 꼭 지킬 약속 정하기',
+        options: [
+          ['회의 전 안건 공유', '회의 목적과 결정해야 할 것을 미리 공유해요.'],
+          ['결정사항 기록', '회의 후 결정된 것과 미정인 것을 구분해 남겨요.'],
+          ['담당자와 마감일 지정', '실행으로 이어지도록 담당자와 마감일을 꼭 정해요.'],
+          ['1시간 안에 끝내기', '회의 시간을 제한해 논의가 늘어지지 않게 해요.']
+        ]
+      },
+      {
+        key: 'conflict',
+        name: '갈등 대응 합의',
+        short: '갈등 대응',
+        color: 'var(--lavender)',
+        title: '의견 충돌이나 지연이 생기면 어떻게 대응할까요?',
+        desc: '갈등이 생긴 뒤에 정하려고 하면 더 어려워요. 충돌과 지연 상황에 대한 대응 방식을 미리 정해두세요.',
+        response: '6명 중 1명 응답 완료',
+        members: ['문'],
+        draft: '의견 충돌이 생기면 PM이 양쪽 의견을 요약하고, 사용자 근거 또는 멘토 피드백을 기준으로 다시 결정해요.',
+        topicDesc: '충돌이나 지연이 생겼을 때 대응 방식 정하기',
+        options: [
+          ['PM이 의견 요약', '양쪽 의견을 사실과 근거 중심으로 정리해요.'],
+          ['하루 뒤 재논의', '감정이 높아졌을 때는 바로 결정하지 않고 시간을 둬요.'],
+          ['사용자 검증으로 확인', '팀 취향이 아니라 사용자 반응으로 판단해요.'],
+          ['기능 범위 먼저 축소', '일정이 밀리면 완성도보다 범위를 먼저 줄여요.']
+        ]
+      }
+    ];
+
+    const state = {
+      current: 0,
+      completed: {},
+      agreements: {}
+    };
+
+    function showScreen(id) {
+      $$('.screen').forEach(screen => screen.classList.remove('active'));
+      $('#' + id).classList.add('active');
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const done = Object.keys(state.completed).length;
+      $('#completeBadge').textContent = `${done}/5 합의 완료`;
+      $('#statusBadge').textContent = done === 5 ? '● 킥오프 완료' : done === 0 ? '● 주제 선택' : '● 합의 진행 중';
+      const current = steps[state.current];
+      $('#responseBadge').textContent = current ? current.response : '6명 중 0명 응답';
+    }
+
+    function renderTopicGrid() {
+      $('#topicGrid').innerHTML = steps.map((step, index) => {
+        const done = state.completed[step.key];
+        const colorClass = ['yellow', 'pink', 'blue', 'mint', 'lavender'][index];
+        return `
+          <button class="topic-card ${colorClass}" data-index="${index}" type="button">
+            <span class="status">${done ? '✓' : index + 1}</span>
+            <h3>${step.short}</h3>
+            <p>${step.topicDesc}</p>
+            <small>${done ? '합의 완료' : '탭해서 시작'}</small>
+          </button>
+        `;
+      }).join('');
+
+      $$('.topic-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.current = Number(card.dataset.index);
+          renderStep();
+          showScreen('stepScreen');
+        });
+      });
+    }
+
+    function renderStep() {
+      const step = steps[state.current];
+      const done = Object.keys(state.completed).length;
+
+      $('#stepLabel').textContent = `Step ${state.current + 1}/5 · ${step.name}`;
+      $('#stepCount').textContent = `${done}/5 합의 완료`;
+      $('#progressBar').style.width = `${((state.current + 1) / steps.length) * 100}%`;
+      $('#questionNote').style.background = step.color;
+      $('#questionTitle').textContent = step.title;
+      $('#questionDesc').textContent = step.desc;
+      $('#responseText').textContent = step.response;
+      $('#memberList').innerHTML = step.members.map(name => `<span class="avatar">${name}</span>`).join('');
+      $('#agreementText').value = state.agreements[step.key] || step.draft;
+
+      $('#optionGrid').innerHTML = step.options.map((option, index) => `
+        <button class="option${index === 0 ? ' selected' : ''}" type="button">
+          <strong>${option[0]}</strong>
+          <span>${option[1]}</span>
+        </button>
+      `).join('');
+
+      $$('.option').forEach(option => {
+        option.addEventListener('click', () => {
+          $$('.option').forEach(item => item.classList.remove('selected'));
+          option.classList.add('selected');
+        });
+      });
+
+      updateBadges();
+    }
+
+    function completeCurrentStep() {
+      const step = steps[state.current];
+      state.agreements[step.key] = $('#agreementText').value.trim();
+      state.completed[step.key] = true;
+
+      if (Object.keys(state.completed).length === steps.length) {
+        renderSummary();
+        showScreen('summaryScreen');
+        return;
+      }
+
+      const next = getNextIncompleteIndex(state.current + 1);
+      $('#completeOneTitle').textContent = `${step.short} 합의가 완료됐어요`;
+      $('#completeOneDesc').textContent = next !== -1
+        ? `다음은 ${steps[next].short}을 정해볼 차례입니다. 한 번에 하나씩만 확인하면 팀 운영 기준이 더 명확해져요.`
+        : '모든 합의가 완료됐어요. 이제 요약 화면에서 팀 운영 기준을 확인할 수 있습니다.';
+      showScreen('completeOneScreen');
+    }
+
+    function getNextIncompleteIndex(start = 0) {
+      for (let i = start; i < steps.length; i++) {
+        if (!state.completed[steps[i].key]) return i;
+      }
+      for (let i = 0; i < start; i++) {
+        if (!state.completed[steps[i].key]) return i;
+      }
+      return -1;
+    }
+
+    function renderSummary() {
+      $('#summaryList').innerHTML = steps.map(step => `
+        <article class="summary-card">
+          <strong>${step.short}</strong>
+          <p>${state.agreements[step.key] || step.draft}</p>
+          <span class="mini-badge">완료</span>
+        </article>
+      `).join('');
+    }
+
+    function openReport() {
+      const lines = steps.map((step, index) => `${index + 1}. ${step.short}\n${state.agreements[step.key] || step.draft}`).join('\n\n');
+      $('#reportPreview').textContent = `코드잇 최종 팀 프로젝트 / Kickoff 합의 문서\n\n${lines}\n\n다음 액션\n- Home의 오늘 PM 체크에 합의 기준 반영하기\n- Meet Board의 회의 룰에 적용하기\n- 팀원에게 공유하고 재논의가 필요한 항목 확인하기`;
+      $('#reportModal').classList.add('active');
+    }
+
+    function showToast(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    $('#startFlow').addEventListener('click', () => {
+      state.current = 0;
+      renderStep();
+      showScreen('stepScreen');
+    });
+
+    $('#goTopicSelect').addEventListener('click', () => {
+      renderTopicGrid();
+      showScreen('topicScreen');
+    });
+
+    $('#continueNext').addEventListener('click', () => {
+      const next = getNextIncompleteIndex();
+      state.current = next === -1 ? 0 : next;
+      renderStep();
+      showScreen('stepScreen');
+    });
+
+    $$('[data-screen]').forEach(btn => {
+      btn.addEventListener('click', () => showScreen(btn.dataset.screen));
+    });
+
+    $('#prevStep').addEventListener('click', () => {
+      if (state.current === 0) {
+        renderTopicGrid();
+        showScreen('topicScreen');
+      } else {
+        state.current -= 1;
+        renderStep();
+      }
+    });
+
+    $('#saveOnly').addEventListener('click', () => {
+      const step = steps[state.current];
+      state.agreements[step.key] = $('#agreementText').value.trim();
+      showToast('합의 문장을 저장했어요');
+    });
+
+    $('#confirmStep').addEventListener('click', completeCurrentStep);
+
+    $('#nextStep').addEventListener('click', () => {
+      const next = getNextIncompleteIndex(state.current + 1);
+      if (next === -1) {
+        renderSummary();
+        showScreen('summaryScreen');
+      } else {
+        state.current = next;
+        renderStep();
+        showScreen('stepScreen');
+      }
+    });
+
+    $('#backToTopics').addEventListener('click', () => {
+      renderTopicGrid();
+      showScreen('topicScreen');
+    });
+
+    $('#applyHome').addEventListener('click', () => showToast('Home의 오늘 PM 체크에 반영했어요'));
+    $('#applyMeet').addEventListener('click', () => showToast('Meet의 기본 회의 룰에 적용했어요'));
+    $('#openReport').addEventListener('click', openReport);
+
+    $('#closeReport').addEventListener('click', () => $('#reportModal').classList.remove('active'));
+    $('#closeReport2').addEventListener('click', () => $('#reportModal').classList.remove('active'));
+    $('#reportModal').addEventListener('click', e => {
+      if (e.target.id === 'reportModal') $('#reportModal').classList.remove('active');
+    });
+
+    $('#copyReport').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('#reportPreview').textContent);
+        showToast('공유 문서를 복사했어요');
+      } catch (e) {
+        showToast('브라우저 권한 때문에 복사하지 못했어요');
+      }
+    });
+
+    renderTopicGrid();
+    showScreen('topicScreen');
+    updateBadges();
+  </script>
+</body>
+</html>

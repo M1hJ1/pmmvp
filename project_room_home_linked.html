@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Room - Home</title>
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --board: #fbfbf7;
+      --frame: #e4e0d8;
+      --line: #d8d4cc;
+      --ink: #25272d;
+      --muted: #727783;
+      --soft: #f6f3eb;
+      --yellow: #fff3a8;
+      --blue: #d8f0ff;
+      --pink: #ffdce9;
+      --mint: #dcf7df;
+      --lavender: #e9e1ff;
+      --coral: #ffd2ca;
+      --marker: #f2d64b;
+      --shadow: 0 20px 55px rgba(26, 31, 44, 0.12);
+      --card-shadow: 0 10px 24px rgba(20, 24, 35, 0.08);
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 243, 168, .58), transparent 22%),
+        radial-gradient(circle at 88% 8%, rgba(216, 240, 255, .72), transparent 24%),
+        radial-gradient(circle at 84% 94%, rgba(255, 220, 233, .72), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+
+    .app {
+      width: min(1360px, calc(100vw - 36px));
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      min-height: calc(100vh - 48px);
+      border-radius: 34px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .58);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .side {
+      position: relative;
+      padding: 22px 12px;
+      border-right: 1px solid rgba(216, 212, 204, .72);
+      background:
+        radial-gradient(circle at 50% 2%, rgba(255, 243, 168, .28), transparent 38%),
+        rgba(255,255,255,.58);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin: 0 0 8px;
+    }
+
+    .logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #25272d, #545a68);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 950;
+      letter-spacing: -.08em;
+      box-shadow: 0 14px 30px rgba(37, 39, 45, .24);
+      transform: rotate(-2deg);
+    }
+
+    .brand div:not(.logo) { display: none; }
+
+    .nav {
+      width: 100%;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+    }
+
+    .nav button, .nav a {
+      width: 76px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 26px;
+      background: transparent;
+      color: #737783;
+      text-align: center;
+      font-weight: 850;
+      letter-spacing: -.04em;
+      transition: .18s ease;
+      text-decoration: none;
+    }
+
+    .nav button:hover, .nav a:hover {
+      background: rgba(255,255,255,.55);
+      transform: translateY(-1px);
+    }
+
+    .nav button.active, .nav a.active {
+      background: rgba(255,255,255,.95);
+      color: #25272d;
+      box-shadow: 0 16px 36px rgba(37,39,45,.12);
+    }
+
+    .nav-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(216,212,204,.72);
+      color: #25272d;
+      font-size: 16px;
+      box-shadow: 0 8px 18px rgba(20, 24, 35, .06);
+    }
+
+    .nav button.active .nav-icon, .nav a.active .nav-icon {
+      background: #25272d;
+      color: #fff;
+      border-color: rgba(37,39,45,.2);
+      box-shadow: 0 10px 22px rgba(37,39,45,.18);
+    }
+
+    .nav-label {
+      display: block;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .side-note { display: none; }
+
+    .main {
+      padding: 26px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -.065em;
+    }
+
+    .title p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: -.035em;
+    }
+
+    .status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(216,212,204,.78);
+      color: #4d535e;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -.025em;
+    }
+
+    .badge.hot { background: #fff4dc; color: #8b5d00; border-color: #f1d59b; }
+    .badge.good { background: #e9f8ee; color: #167047; border-color: #bde8cd; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-weight: 850;
+      letter-spacing: -.035em;
+      transition: .18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: #25272d; color: #fff; box-shadow: 0 12px 24px rgba(37,39,45,.18); }
+    .btn.soft { background: var(--yellow); color: #2f2b17; border: 1px solid rgba(219,188,63,.48); }
+    .btn.ghost { background: rgba(255,255,255,.72); color: #343740; border: 1px solid rgba(216,212,204,.85); }
+
+    .board {
+      position: relative;
+      min-height: 720px;
+      padding: 26px;
+      border: 12px solid var(--frame);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(90deg, rgba(37,39,45,.032) 1px, transparent 1px),
+        linear-gradient(rgba(37,39,45,.032) 1px, transparent 1px),
+        var(--board);
+      background-size: 36px 36px;
+      box-shadow: inset 0 0 0 1px #c8c3b9, 0 20px 40px rgba(26,31,44,.1);
+      overflow: hidden;
+    }
+
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 18px;
+      pointer-events: none;
+      box-shadow: inset 0 0 40px rgba(0,0,0,.035);
+    }
+
+    .board-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 22px;
+      height: 100%;
+    }
+
+    .left { display: grid; gap: 18px; align-content: start; min-width: 0; }
+
+    .board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .marker-title {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -.075em;
+    }
+
+    .marker-title span { position: relative; }
+    .marker-title span::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -5px;
+      bottom: 0;
+      height: 9px;
+      background: rgba(242,214,75,.58);
+      border-radius: 999px;
+      z-index: -1;
+      transform: rotate(-1deg);
+    }
+
+    .date-pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(216,212,204,.8);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 760;
+      letter-spacing: -.03em;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: stretch;
+      padding: 28px;
+      border-radius: 28px;
+      background: #fff;
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: none;
+      display: none;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      color: #8b5d00;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -.035em;
+    }
+
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: 31px;
+      line-height: 1.24;
+      letter-spacing: -.08em;
+      max-width: 760px;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: #626873;
+      font-size: 15px;
+      line-height: 1.65;
+      letter-spacing: -.035em;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 10px;
+      align-content: end;
+      min-width: 190px;
+    }
+
+    .mini-progress {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255,243,168,.78);
+      border: 1px solid rgba(219,188,63,.36);
+    }
+
+    .mini-progress strong {
+      display: block;
+      font-size: 31px;
+      letter-spacing: -.07em;
+    }
+
+    .mini-progress span {
+      color: #73590f;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: -.035em;
+    }
+
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .daily-card {
+      position: relative;
+      min-height: 215px;
+      padding: 20px 18px 18px;
+      border-radius: 9px 20px 20px 20px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(37,39,45,.08);
+      overflow: hidden;
+    }
+
+    .daily-card::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: rgba(37,39,45,.16);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.10);
+    }
+
+    .daily-card h3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin: 0 0 13px;
+      font-size: 16px;
+      letter-spacing: -.05em;
+    }
+
+    .count {
+      min-width: 27px;
+      height: 24px;
+      padding: 0 8px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255,255,255,.65);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .yellow { background: var(--yellow); transform: rotate(-.7deg); }
+    .pink { background: var(--pink); transform: rotate(.7deg); }
+    .blue { background: var(--blue); transform: rotate(-.4deg); }
+
+    .item-list { display: grid; gap: 10px; }
+
+    .check-row, .person-row, .record-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(37,39,45,.14);
+    }
+
+    .item-list > div:last-child { border-bottom: 0; }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: #25272d;
+    }
+
+    .row-text strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+      letter-spacing: -.04em;
+    }
+
+    .row-text span {
+      display: block;
+      margin-top: 3px;
+      color: rgba(37,39,45,.62);
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: -.035em;
+    }
+
+    .done .row-text strong,
+    .done .row-text span { text-decoration: line-through; opacity: .55; }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #25272d;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 3px 9px rgba(0,0,0,.08);
+    }
+
+    .record-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.6);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .today-schedule {
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -.05em;
+    }
+
+    .mini-link {
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 9px;
+      color: #545b68;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: -.035em;
+    }
+
+    .mini-link:hover { background: rgba(37,39,45,.06); }
+
+    .schedule-main {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #f6f3eb;
+      border: 1px solid rgba(216,212,204,.75);
+    }
+
+    .time {
+      width: 70px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--blue);
+      font-size: 20px;
+      font-weight: 950;
+      letter-spacing: -.055em;
+      color: #254f62;
+    }
+
+    .schedule-main strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -.045em;
+      margin-bottom: 4px;
+    }
+
+    .schedule-main span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: -.035em;
+      line-height: 1.45;
+    }
+
+    .right { display: grid; gap: 16px; align-content: start; }
+
+    .side-panel {
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+    }
+
+    .side-panel h3 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      letter-spacing: -.045em;
+    }
+
+    .side-panel .panel-head h3 {
+      margin: 0;
+    }
+
+    .today-agenda {
+      display: grid;
+      gap: 14px;
+    }
+
+    .schedule-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .schedule-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #f6f3eb;
+      border: 1px solid rgba(216,212,204,.75);
+    }
+
+    .schedule-item.soft {
+      background: rgba(220,247,223,.62);
+      border-color: rgba(47,143,86,.2);
+    }
+
+    .schedule-item .time {
+      width: 58px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+
+    .schedule-item strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: -.04em;
+      margin-bottom: 4px;
+    }
+
+    .schedule-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      letter-spacing: -.03em;
+    }
+
+    .schedule-item .btn {
+      grid-column: 1 / -1;
+      min-height: 38px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .quick-actions { display: grid; gap: 9px; }
+
+    .quick-actions button {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: #f6f3eb;
+      border: 1px solid rgba(216,212,204,.75);
+      color: #343740;
+      text-align: left;
+      font-weight: 850;
+      letter-spacing: -.035em;
+      transition: .18s ease;
+    }
+
+    .quick-actions button:hover { background: #fff; transform: translateX(2px); }
+
+    .focus-note {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--mint);
+      border: 1px solid rgba(47, 143, 86, .18);
+      line-height: 1.55;
+      font-size: 13px;
+      letter-spacing: -.035em;
+      color: #28543b;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(25,27,33,.36);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    #dailyReportModal {
+      background: rgba(25,27,33,.28);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal {
+      width: min(720px, 100%);
+      max-height: min(84vh, 820px);
+      overflow: auto;
+      padding: 24px;
+      border-radius: 28px;
+      background: #fffefa;
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: 0 26px 90px rgba(0,0,0,.25);
+      animation: modalIn .18s ease;
+    }
+
+    #dailyReportModal .modal {
+      width: min(640px, 100%);
+      background: #fff;
+      border-color: rgba(222,216,204,.88);
+      animation: none;
+      transform: none;
+      opacity: 1;
+    }
+
+    #dailyReportModal .report-preview {
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(12px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 23px; letter-spacing: -.06em; }
+    .modal-head p { margin: 7px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; letter-spacing: -.035em; }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #f2efe8;
+      color: #4a4d55;
+      font-size: 20px;
+    }
+
+    .form-grid { display: grid; gap: 14px; }
+
+    .field { display: grid; gap: 8px; }
+    .field label { font-size: 13px; font-weight: 900; letter-spacing: -.035em; }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 15px;
+      border: 1px solid #ddd7ca;
+      background: #fff;
+      outline: 0;
+      color: var(--ink);
+    }
+
+    .field textarea { min-height: 118px; resize: vertical; line-height: 1.55; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #25272d; box-shadow: 0 0 0 4px rgba(37,39,45,.08); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .report-preview {
+      padding: 18px;
+      border-radius: 20px;
+      background: #f6f3eb;
+      border: 1px solid #ded8cc;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #373b44;
+      letter-spacing: -.035em;
+    }
+
+    .toast {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #25272d;
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(0,0,0,.24);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .24s ease;
+      z-index: 30;
+      font-size: 14px;
+      letter-spacing: -.035em;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .board-inner { grid-template-columns: 1fr; }
+      .right { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 780px) {
+      .app { width: calc(100vw - 18px); margin: 9px auto; border-radius: 24px; }
+      .main { padding: 16px; }
+      .topbar { align-items: flex-start; }
+      .top-actions { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+      .board { padding: 16px; border-width: 8px; }
+      .hero, .daily-grid, .schedule-main, .right { grid-template-columns: 1fr; }
+      .hero-side { min-width: 0; }
+      .title h1 { font-size: 24px; }
+      .hero h2 { font-size: 26px; }
+      .marker-title { font-size: 22px; }
+      #dailyReportModal { align-items: flex-start; padding: 14px; }
+      #dailyReportModal .modal { max-height: calc(100vh - 28px); padding: 20px; border-radius: 24px; }
+      #dailyReportModal .modal-head { margin-bottom: 12px; }
+      #dailyReportModal .report-preview { max-height: 52vh; padding: 16px; font-size: 13px; line-height: 1.62; }
+      #dailyReportModal .modal-actions { margin-top: 12px; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body data-page="home">
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">PR</div>
+        <div>
+          <strong>Project Room</strong>
+          <span>학생 PM의 데일리 운영 보드</span>
+        </div>
+      </div>
+
+            <nav class="rail-nav nav" aria-label="메인 메뉴">
+        <a class="rail-item active" href="project_room_home_linked.html" aria-label="Home">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h5v-5h4v5h5v-9.5"/></svg></span>
+          <span class="rail-label nav-label">Home</span>
+        </a>
+        <a class="rail-item" href="project_room_kick_linked.html" aria-label="Kick">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M6 4h10l2 2v14H6z"/><path d="M16 4v4h4"/><path d="M8.5 14.5l2.5 2.5L16 12"/><path d="M7 7h5"/></svg></span>
+          <span class="rail-label nav-label">Kick</span>
+        </a>
+        <a class="rail-item" href="project_room_meet_linked.html" aria-label="Meet">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="M5 7.5h14a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H11l-4.5 4v-4H5a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></span>
+          <span class="rail-label nav-label">Meet</span>
+        </a>
+        <a class="rail-item" href="project_room_log_linked.html" aria-label="Log">
+          <span class="rail-icon nav-icon"><svg viewBox="0 0 24 24"><path d="m14 4 6 6"/><path d="M12 6l6 6-9 9H3v-6z"/><path d="M5 19l4-1"/></svg></span>
+          <span class="rail-label nav-label">Log</span>
+        </a>
+      </nav>
+</aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div class="title">
+          <h1 id="projectTitle">코드잇 최종 팀 프로젝트</h1>
+          <p id="projectMeta">부트캠프 팀플을 위한 디지털 화이트보드 운영툴 MVP</p>
+          <div class="status-row">
+            <span class="badge hot" id="todayDecisionBadge">● 오늘 결정 필요 2건</span>
+            <span class="badge" id="midBadge">중간발표 D-14</span>
+            <span class="badge" id="finalBadge">최종발표 D-28</span>
+            <span class="badge good">오늘 체크 0/6</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn ghost" id="editSetup">프로젝트 설정</button>
+          <button class="btn soft" data-nav="project_room_meet_linked.html">오늘 안건 추가</button>
+          <button class="btn primary" data-open="dailyReportModal">오늘 공유 요약</button>
+        </div>
+      </section>
+
+      <section class="board" aria-label="오늘의 PM 체크 보드">
+        <div class="board-inner">
+          <div class="left">
+            <div class="board-head">
+              <div class="marker-title">오늘의 <span>PM 체크</span></div>
+              <div class="date-pill" id="todayText">오늘</div>
+            </div>
+
+            <article class="hero">
+              <div>
+                <div class="kicker">★ 오늘 PM이 먼저 해야 할 일</div>
+                <h2 id="heroTitle">MVP 범위를 오늘 회의에서 확정해야 해요</h2>
+                <p id="heroDesc">회의 전에 기능 후보를 3개로 줄이고, 팀원들에게 결정 기준을 먼저 공유해보세요. 오늘 이 결정이 끝나야 내일부터 와이어프레임과 개발 범위를 안정적으로 나눌 수 있어요.</p>
+              </div>
+              <div class="hero-side">
+                <div class="mini-progress">
+                  <strong id="todayProgress">0/6</strong>
+                  <span>오늘 체크 완료</span>
+                </div>
+                <button class="btn primary" data-nav="project_room_meet_linked.html">회의 준비하기</button>
+              </div>
+            </article>
+
+            <section class="daily-grid" aria-label="오늘 핵심 체크 카드">
+              <article class="daily-card yellow">
+                <h3>오늘 결정할 것 <span class="count" id="decisionCount">2</span></h3>
+                <div class="item-list" id="decisionList">
+                  <div class="check-row">
+                    <input type="checkbox" id="d1" />
+                    <label class="row-text" for="d1"><strong>MVP 1차 범위 확정</strong><span>홈 / 킥오프 / 회의 정리 중 어디까지 만들지</span></label>
+                  </div>
+                  <div class="check-row">
+                    <input type="checkbox" id="d2" />
+                    <label class="row-text" for="d2"><strong>팀원용 화면 포함 여부</strong><span>1차 테스트에 필요한 최소 범위인지 확인</span></label>
+                  </div>
+                </div>
+              </article>
+
+              <article class="daily-card pink">
+                <h3>확인할 팀원 <span class="count" id="peopleCount">2</span></h3>
+                <div class="item-list" id="peopleList">
+                  <div class="person-row">
+                    <div class="avatar">현</div>
+                    <div class="row-text"><strong>인터뷰 질문 범위 확인</strong><span>PM 역할 검증 질문으로 좁히는 중</span></div>
+                  </div>
+                  <div class="person-row">
+                    <div class="avatar">문</div>
+                    <div class="row-text"><strong>BM 방향 확인</strong><span>개인 과금보다 운영진 과금이 맞는지 논의 필요</span></div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="daily-card blue">
+                <h3>남길 기록 <span class="count" id="recordCount">2</span></h3>
+                <div class="item-list" id="recordList">
+                  <div class="check-row">
+                    <input type="checkbox" id="r1" />
+                    <label class="row-text" for="r1"><strong>오늘 회의 결정 로그</strong><span>왜 이 범위로 정했는지 이유까지 저장</span></label>
+                  </div>
+                  <div class="check-row">
+                    <input type="checkbox" id="r2" />
+                    <label class="row-text" for="r2"><strong>멘토링 질문 2개</strong><span>MVP 범위와 BM 방향 질문으로 정리</span></label>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+          </div>
+
+          <aside class="right">
+            <section class="side-panel today-agenda">
+              <div class="panel-head">
+                <h3>오늘 일정</h3>
+                <button class="mini-link" data-nav="project_room_meet_linked.html">+ 안건 추가</button>
+              </div>
+              <div class="schedule-stack">
+                <article class="schedule-item">
+                  <div class="time">20:00</div>
+                  <div>
+                    <strong>MVP 기능 우선순위 회의</strong>
+                    <span>결정 안건 2개와 멘토 질문 2개를 회의 전까지 정리합니다.</span>
+                  </div>
+                  <button class="btn ghost" data-nav="project_room_meet_linked.html">안건 보기</button>
+                </article>
+                <article class="schedule-item soft">
+                  <div class="time">22:00</div>
+                  <div>
+                    <strong>결정 로그 정리</strong>
+                    <span>회의에서 확정된 범위와 이유를 Log에 남깁니다.</span>
+                  </div>
+                  <button class="btn ghost" data-nav="project_room_log_linked.html">기록하기</button>
+                </article>
+              </div>
+            </section>
+
+            <section class="side-panel">
+              <h3>오늘의 운영 팁</h3>
+              <div class="focus-note">오늘 홈은 전체 대시보드가 아니라 PM의 데일리 체크리스트입니다. 다음 화면으로 넘어가기 전에 오늘 결정할 것만 끝내는 흐름을 만들어요.</div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="agendaModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="agendaTitleModal">
+      <div class="modal-head">
+        <div>
+          <h2 id="agendaTitleModal">오늘 회의 안건 만들기</h2>
+          <p>오늘 안에 결정해야 하는 안건만 홈에 남깁니다. 주간 전체 안건은 Meeting Board에서 다루는 구조입니다.</p>
+        </div>
+        <button class="close-btn" data-close>×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="agendaTitle">안건 제목</label>
+          <input id="agendaTitle" value="멘토링 리포트를 MVP에 포함할지 결정" />
+        </div>
+        <div class="field">
+          <label for="agendaDetail">결정 기준</label>
+          <textarea id="agendaDetail">1차 테스트에서 PM이 실제로 필요성을 느끼는지 확인할 수 있는 기능인지 기준으로 결정한다.</textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>닫기</button>
+        <button class="btn primary" id="addAgendaBtn">오늘 결정할 것에 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="decisionModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="decisionTitleModal">
+      <div class="modal-head">
+        <div>
+          <h2 id="decisionTitleModal">결정 로그 남기기</h2>
+          <p>회의가 끝난 뒤 결정 내용과 이유를 남기면 Decision Log와 오늘 공유 요약에 함께 반영됩니다.</p>
+        </div>
+        <button class="close-btn" data-close>×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="decisionTitle">결정 내용</label>
+          <input id="decisionTitle" value="MVP는 Daily Home, Kickoff Board, Meeting Board 중심으로 간다" />
+        </div>
+        <div class="field">
+          <label for="decisionReason">결정 이유</label>
+          <textarea id="decisionReason">초보 PM에게 필요한 것은 전체 관리보다 오늘의 결정과 회의 준비를 도와주는 흐름이기 때문.</textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>닫기</button>
+        <button class="btn primary" id="saveDecisionBtn">결정 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="blockerModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="blockerTitleModal">
+      <div class="modal-head">
+        <div>
+          <h2 id="blockerTitleModal">확인할 팀원 추가</h2>
+          <p>오늘 PM이 체크해야 할 팀원만 홈에 보여줍니다.</p>
+        </div>
+        <button class="close-btn" data-close>×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="personName">팀원 이름</label>
+          <input id="personName" value="디자이너" />
+        </div>
+        <div class="field">
+          <label for="personIssue">확인할 내용</label>
+          <input id="personIssue" value="홈 화면 정보량이 많은지 피드백 확인" />
+        </div>
+        <div class="field">
+          <label for="personDetail">상세</label>
+          <textarea id="personDetail">오늘 회의 전에 단순화한 데일리 홈 방향이 더 좋은지 확인한다.</textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>닫기</button>
+        <button class="btn primary" id="addPersonBtn">확인할 팀원에 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dailyReportModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitleModal">
+      <div class="modal-head">
+        <div>
+          <h2 id="reportTitleModal">오늘 공유 요약</h2>
+          <p>팀에 바로 공유할 오늘의 결정, 확인할 팀원, 남길 기록만 짧게 정리합니다.</p>
+        </div>
+        <button class="close-btn" data-close>×</button>
+      </div>
+      <div class="report-preview" id="reportPreview"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>닫기</button>
+        <button class="btn soft" id="copyReportBtn">요약 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었습니다</div>
+
+  <script>
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+
+    const state = {
+      decisionsSaved: [],
+      decisionItems: [
+        { title: 'MVP 1차 범위 확정', detail: '홈 / 킥오프 / 회의 정리 중 어디까지 만들지', checked: false },
+        { title: '팀원용 화면 포함 여부', detail: '1차 테스트에 필요한 최소 범위인지 확인', checked: false }
+      ],
+      people: [
+        { name: '현정', title: '인터뷰 질문 범위 확인', detail: 'PM 역할 검증 질문으로 좁히는 중' },
+        { name: '문수', title: 'BM 방향 확인', detail: '개인 과금보다 운영진 과금이 맞는지 논의 필요' }
+      ],
+      records: [
+        { title: '오늘 회의 결정 로그', detail: '왜 이 범위로 정했는지 이유까지 저장', checked: false },
+        { title: '멘토링 질문 2개', detail: 'MVP 범위와 BM 방향 질문으로 정리', checked: false }
+      ]
+    };
+
+    const setupStorageKey = 'projectRoomSetup';
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char]));
+    }
+
+    function loadProjectSetup() {
+      try {
+        return JSON.parse(localStorage.getItem(setupStorageKey) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function parseLocalDate(value) {
+      if (!value) return null;
+      const [year, month, day] = value.split('-').map(Number);
+      if (!year || !month || !day) return null;
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDateLabel(value) {
+      const date = parseLocalDate(value);
+      if (!date) return '';
+      return new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(date);
+    }
+
+    function formatDDay(label, value) {
+      const target = parseLocalDate(value);
+      if (!target) return `${label} 미정`;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      target.setHours(0, 0, 0, 0);
+      const diff = Math.ceil((target - today) / 86400000);
+      if (diff === 0) return `${label} D-Day`;
+      return diff > 0 ? `${label} D-${diff}` : `${label} D+${Math.abs(diff)}`;
+    }
+
+    function applyProjectSetup() {
+      const setup = loadProjectSetup();
+      if (!setup) return;
+
+      const members = Array.isArray(setup.members)
+        ? setup.members.filter(member => member.name && member.name.trim())
+        : [];
+      const start = formatDateLabel(setup.startDate);
+      const end = formatDateLabel(setup.endDate);
+      const period = start && end ? `${start} - ${end}` : '프로젝트 기간 미정';
+
+      if (setup.projectName) $('#projectTitle').textContent = setup.projectName;
+      $('#projectMeta').textContent = `${period} · 팀원 ${members.length || 0}명`;
+      $('#midBadge').textContent = formatDDay('중간발표', setup.midDate);
+      $('#finalBadge').textContent = formatDDay('최종발표', setup.finalDate);
+
+      if (members.length) {
+        const nonPmMembers = members.filter(member => !/pm|project manager|프로덕트/i.test(member.role || ''));
+        const checkTargets = nonPmMembers.length ? nonPmMembers : members;
+        state.people = checkTargets.map(member => ({
+          name: member.name,
+          title: `${member.role || '역할'} 진행 상태 확인`,
+          detail: '오늘 막힌 점과 필요한 지원을 확인하세요'
+        }));
+      }
+    }
+
+    function setToday() {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+      $('#todayText').textContent = formatter.format(now);
+    }
+
+    function openModal(id) {
+      if (id === 'dailyReportModal') renderReport();
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeModal(el) {
+      const modal = el.closest('.modal-backdrop');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function showToast(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function bindChecks() {
+      $$('#decisionList input, #recordList input').forEach(input => {
+        input.addEventListener('change', () => {
+          const row = input.closest('.check-row');
+          row.classList.toggle('done', input.checked);
+          updateProgress();
+        });
+      });
+    }
+
+    function renderDecisionItems() {
+      $('#decisionList').innerHTML = state.decisionItems.map((item, index) => `
+        <div class="check-row${item.checked ? ' done' : ''}">
+          <input type="checkbox" id="d${index + 1}" ${item.checked ? 'checked' : ''} />
+          <label class="row-text" for="d${index + 1}"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.detail)}</span></label>
+        </div>
+      `).join('');
+      bindChecks();
+      updateProgress();
+    }
+
+    function renderPeople() {
+      $('#peopleList').innerHTML = state.people.map(item => `
+        <div class="person-row">
+          <div class="avatar">${escapeHtml(item.name.slice(0,1))}</div>
+          <div class="row-text"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.detail)}</span></div>
+        </div>
+      `).join('');
+      $('#peopleCount').textContent = state.people.length;
+    }
+
+    function updateProgress() {
+      const checkedCount = $$('#decisionList input:checked, #recordList input:checked').length;
+      const totalCount = $$('#decisionList input, #recordList input').length + state.people.length;
+      const decisionLeft = $$('#decisionList input:not(:checked)').length;
+      const recordLeft = $$('#recordList input:not(:checked)').length;
+
+      $('#todayProgress').textContent = `${checkedCount}/${totalCount}`;
+      $('.badge.good').textContent = `오늘 체크 ${checkedCount}/${totalCount}`;
+      $('#decisionCount').textContent = decisionLeft;
+      $('#recordCount').textContent = recordLeft;
+      $('#todayDecisionBadge').textContent = `● 오늘 결정 필요 ${decisionLeft}건`;
+
+      if (decisionLeft === 0 && recordLeft <= 1) {
+        $('#heroTitle').textContent = '오늘의 핵심 결정은 정리됐어요';
+        $('#heroDesc').textContent = '이제 회의 후 결정 이유를 로그로 남기고, 멘토링 질문만 정리하면 오늘 PM 체크가 마무리됩니다.';
+      } else if (decisionLeft >= 3) {
+        $('#heroTitle').textContent = '오늘 결정할 안건이 늘어났어요';
+        $('#heroDesc').textContent = '회의 전에 안건을 결정 필요와 공유 필요로 나누고, 오늘 꼭 끝낼 결정만 먼저 정리해보세요.';
+      }
+    }
+
+    function renderReport() {
+      const decisionTexts = $$('#decisionList .check-row').map(row => {
+        const status = $('input', row).checked ? '완료' : '대기';
+        const title = $('strong', row).textContent;
+        const detail = $('span', row).textContent;
+        return `- [${status}] ${title}: ${detail}`;
+      }).join('\n');
+
+      const peopleTexts = state.people.map(item => `- ${item.name}: ${item.title} / ${item.detail}`).join('\n');
+
+      const recordTexts = $$('#recordList .check-row').map(row => {
+        const status = $('input', row).checked ? '완료' : '대기';
+        const title = $('strong', row).textContent;
+        const detail = $('span', row).textContent;
+        return `- [${status}] ${title}: ${detail}`;
+      }).join('\n');
+
+      $('#reportPreview').textContent = `Project Room / 오늘 공유 요약\n\n1. 오늘 먼저 할 일\n- ${$('#heroTitle').textContent}\n\n2. 오늘 결정할 것\n${decisionTexts}\n\n3. 확인할 팀원\n${peopleTexts}\n\n4. 남길 기록\n${recordTexts}\n\n5. 다음 액션\n- 20:00 회의 전까지 결정 기준을 팀원에게 공유합니다.\n- 회의 후 확정된 결정은 Log에 이유와 함께 남깁니다.`;
+    }
+
+    $$('[data-open]').forEach(btn => btn.addEventListener('click', () => openModal(btn.dataset.open)));
+    $$('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn)));
+    $$('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('active');
+      });
+    });
+
+    $('#addAgendaBtn').addEventListener('click', () => {
+      const title = $('#agendaTitle').value.trim();
+      const detail = $('#agendaDetail').value.trim();
+      if (!title || !detail) return showToast('안건 제목과 결정 기준을 입력해주세요');
+      state.decisionItems.unshift({ title, detail, checked: false });
+      renderDecisionItems();
+      closeModal($('#addAgendaBtn'));
+      showToast('오늘 결정할 것에 추가했어요');
+    });
+
+    $('#saveDecisionBtn').addEventListener('click', () => {
+      const title = $('#decisionTitle').value.trim();
+      const reason = $('#decisionReason').value.trim();
+      if (!title || !reason) return showToast('결정 내용과 이유를 입력해주세요');
+      state.decisionsSaved.unshift({ title, reason });
+      const firstUnchecked = $('#decisionList input:not(:checked)');
+      if (firstUnchecked) {
+        firstUnchecked.checked = true;
+        firstUnchecked.closest('.check-row').classList.add('done');
+      }
+      updateProgress();
+      closeModal($('#saveDecisionBtn'));
+      showToast('결정 로그를 저장했어요');
+    });
+
+    $('#addPersonBtn').addEventListener('click', () => {
+      const name = $('#personName').value.trim();
+      const title = $('#personIssue').value.trim();
+      const detail = $('#personDetail').value.trim();
+      if (!name || !title || !detail) return showToast('팀원 이름과 확인할 내용을 입력해주세요');
+      state.people.unshift({ name, title, detail });
+      renderPeople();
+      updateProgress();
+      closeModal($('#addPersonBtn'));
+      showToast('확인할 팀원에 추가했어요');
+    });
+
+    $('#copyReportBtn').addEventListener('click', async () => {
+      renderReport();
+      try {
+        await navigator.clipboard.writeText($('#reportPreview').textContent);
+        showToast('오늘 공유 요약을 복사했어요');
+      } catch (e) {
+        showToast('브라우저 권한 때문에 복사하지 못했어요');
+      }
+    });
+
+    $('#editSetup').addEventListener('click', () => {
+      location.href = 'index.html';
+    });
+
+    setToday();
+    applyProjectSetup();
+    renderPeople();
+    bindChecks();
+    updateProgress();
+  </script>
+</body>
+</html>

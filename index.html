@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Room - Setup</title>
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --board: #fbfbf7;
+      --ink: #25272d;
+      --muted: #6f7580;
+      --line: #ded8cc;
+      --yellow: #fff3a8;
+      --blue: #d8f0ff;
+      --pink: #ffdce9;
+      --mint: #dcf7df;
+      --shadow: 0 20px 55px rgba(26, 31, 44, .12);
+      --card-shadow: 0 10px 24px rgba(20, 24, 35, .08);
+    }
+
+    * { box-sizing: border-box; letter-spacing: 0; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 243, 168, .58), transparent 22%),
+        radial-gradient(circle at 88% 8%, rgba(216, 240, 255, .72), transparent 24%),
+        radial-gradient(circle at 84% 94%, rgba(255, 220, 233, .72), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1180px, calc(100vw - 32px));
+      min-height: calc(100vh - 40px);
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      padding: 22px;
+      border-radius: 32px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #25272d, #4e5664);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 950;
+      box-shadow: 0 14px 30px rgba(37, 39, 45, .22);
+      transform: rotate(-2deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .top p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .board {
+      padding: 24px;
+      border: 10px solid #e4e0d8;
+      border-radius: 30px;
+      background:
+        linear-gradient(90deg, rgba(37,39,45,.035) 1px, transparent 1px),
+        linear-gradient(rgba(37,39,45,.035) 1px, transparent 1px),
+        var(--board);
+      background-size: 36px 36px;
+      box-shadow: inset 0 0 0 1px #c8c3b9, 0 20px 42px rgba(26,31,44,.1);
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .section {
+      position: relative;
+      display: grid;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+    }
+
+    .section::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: rgba(37,39,45,.16);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 8px rgba(0,0,0,.10);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      color: #363a43;
+      font-weight: 850;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid #ddd7ca;
+      background: #fff;
+      color: var(--ink);
+      outline: 0;
+    }
+
+    input:focus, select:focus {
+      border-color: #25272d;
+      box-shadow: 0 0 0 4px rgba(37,39,45,.08);
+    }
+
+    .member-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .member-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      border-radius: 18px;
+      background: #f6f3eb;
+      border: 1px solid rgba(222,216,204,.78);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(222,216,204,.82);
+      color: #4a4d55;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: #25272d;
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(37, 39, 45, .18);
+    }
+
+    .btn.soft {
+      background: var(--yellow);
+      color: #2f2b17;
+      border: 1px solid rgba(219,188,63,.48);
+    }
+
+    .btn.ghost {
+      background: rgba(255,255,255,.72);
+      color: #343740;
+      border: 1px solid rgba(222,216,204,.85);
+    }
+
+    .side {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .preview-card {
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(37,39,45,.08);
+      box-shadow: var(--card-shadow);
+    }
+
+    .preview-card.yellow { background: rgba(255,243,168,.82); }
+    .preview-card.blue { background: rgba(216,240,255,.78); }
+    .preview-card.mint { background: rgba(220,247,223,.78); }
+
+    .preview-card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .preview-card p {
+      margin: 0;
+      color: #4c5260;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 650;
+    }
+
+    .preview-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.68);
+      border: 1px solid rgba(222,216,204,.58);
+      font-size: 13px;
+    }
+
+    .preview-row span {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .notice {
+      min-height: 22px;
+      color: #8b5d00;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        padding: 14px;
+        border-radius: 0;
+      }
+
+      .board {
+        padding: 16px;
+        border-width: 7px;
+      }
+
+      .grid,
+      .member-row,
+      .side {
+        grid-template-columns: 1fr;
+      }
+
+      .member-row {
+        align-items: stretch;
+      }
+
+      .icon-btn {
+        width: 100%;
+      }
+
+      .btn-row {
+        justify-content: stretch;
+      }
+
+      .btn {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="main">
+      <section class="top">
+        <div class="brand">
+          <div class="logo">PR</div>
+          <div>
+            <h1>프로젝트 룸 시작 설정</h1>
+            <p>팀과 일정 정보를 먼저 정리한 뒤 오늘 PM 체크 화면으로 들어갑니다.</p>
+          </div>
+        </div>
+        <button class="btn ghost" id="openHome" type="button">Home 바로 보기</button>
+      </section>
+
+      <section class="board" aria-label="프로젝트 시작 설정">
+        <form id="setupForm">
+          <section class="section">
+            <div class="section-head">
+              <h2>프로젝트 기본 정보</h2>
+              <span class="notice" id="notice"></span>
+            </div>
+            <div class="grid">
+              <div class="field full">
+                <label for="projectName">프로젝트명</label>
+                <input id="projectName" name="projectName" required placeholder="예: 코드잇 최종 팀 프로젝트" />
+              </div>
+              <div class="field">
+                <label for="startDate">프로젝트 시작일</label>
+                <input id="startDate" name="startDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="endDate">프로젝트 종료일</label>
+                <input id="endDate" name="endDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="midDate">중간발표 날짜</label>
+                <input id="midDate" name="midDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="finalDate">최종발표 날짜</label>
+                <input id="finalDate" name="finalDate" type="date" />
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>팀원과 역할</h2>
+              <button class="btn soft" id="addMember" type="button">팀원 추가</button>
+            </div>
+            <div class="member-list" id="memberList"></div>
+          </section>
+
+          <div class="btn-row">
+            <button class="btn ghost" id="fillSample" type="button">샘플 채우기</button>
+            <button class="btn primary" type="submit">저장하고 Home 들어가기</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="설정 미리보기">
+      <article class="preview-card blue">
+        <h3>발표 일정</h3>
+        <div class="preview-list">
+          <div class="preview-row"><span>중간</span><strong id="midPreview">미정</strong></div>
+          <div class="preview-row"><span>최종</span><strong id="finalPreview">미정</strong></div>
+        </div>
+      </article>
+      <article class="preview-card mint">
+        <h3>팀 구성</h3>
+        <div class="preview-list" id="teamPreview"></div>
+      </article>
+    </aside>
+  </div>
+
+  <script>
+    const storageKey = 'projectRoomSetup';
+    const form = document.getElementById('setupForm');
+    const memberList = document.getElementById('memberList');
+    const notice = document.getElementById('notice');
+
+    const sampleSetup = {
+      projectName: '코드잇 최종 팀 프로젝트',
+      startDate: '',
+      endDate: '',
+      midDate: '',
+      finalDate: '',
+      members: [
+        { name: '민지', role: 'PM' },
+        { name: '현정', role: 'UX 리서치' },
+        { name: '문수', role: '비즈니스 모델' },
+        { name: '앱', role: '프론트엔드' },
+        { name: '디', role: '디자인' }
+      ]
+    };
+
+    function dateOffset(days) {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setupWithDefaultDates(setup = sampleSetup) {
+      return {
+        ...setup,
+        startDate: setup.startDate || dateOffset(0),
+        midDate: setup.midDate || dateOffset(14),
+        finalDate: setup.finalDate || dateOffset(28),
+        endDate: setup.endDate || setup.finalDate || dateOffset(28)
+      };
+    }
+
+    function loadSetup() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setNotice(message) {
+      notice.textContent = message;
+      if (!message) return;
+      setTimeout(() => {
+        notice.textContent = '';
+      }, 1800);
+    }
+
+    function formatDate(value) {
+      if (!value) return '미정';
+      const [year, month, day] = value.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      return new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(date);
+    }
+
+    function createMemberRow(member = { name: '', role: '' }) {
+      const row = document.createElement('div');
+      row.className = 'member-row';
+      row.innerHTML = `
+        <div class="field">
+          <label>이름</label>
+          <input name="memberName" value="${escapeAttr(member.name)}" placeholder="팀원 이름" />
+        </div>
+        <div class="field">
+          <label>역할</label>
+          <input name="memberRole" value="${escapeAttr(member.role)}" placeholder="예: PM, 디자인, 프론트엔드" />
+        </div>
+        <button class="icon-btn" type="button" aria-label="팀원 삭제">×</button>
+      `;
+      row.querySelector('.icon-btn').addEventListener('click', () => {
+        if (memberList.children.length <= 1) return setNotice('팀원은 최소 1명 필요해요');
+        row.remove();
+        updatePreview();
+      });
+      row.querySelectorAll('input').forEach(input => input.addEventListener('input', updatePreview));
+      memberList.appendChild(row);
+    }
+
+    function escapeAttr(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+    }
+
+    function readMembers() {
+      return Array.from(memberList.querySelectorAll('.member-row'))
+        .map(row => ({
+          name: row.querySelector('[name="memberName"]').value.trim(),
+          role: row.querySelector('[name="memberRole"]').value.trim()
+        }))
+        .filter(member => member.name);
+    }
+
+    function readForm() {
+      return {
+        projectName: form.projectName.value.trim(),
+        startDate: form.startDate.value,
+        endDate: form.endDate.value,
+        midDate: form.midDate.value,
+        finalDate: form.finalDate.value,
+        members: readMembers(),
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    function fillForm(setup) {
+      const data = setupWithDefaultDates(setup);
+      form.projectName.value = data.projectName || '';
+      form.startDate.value = data.startDate || '';
+      form.endDate.value = data.endDate || '';
+      form.midDate.value = data.midDate || '';
+      form.finalDate.value = data.finalDate || '';
+      memberList.innerHTML = '';
+      (data.members && data.members.length ? data.members : [{ name: '', role: '' }]).forEach(createMemberRow);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      document.getElementById('midPreview').textContent = formatDate(form.midDate.value);
+      document.getElementById('finalPreview').textContent = formatDate(form.finalDate.value);
+      const members = readMembers();
+      document.getElementById('teamPreview').innerHTML = members.length
+        ? members.map(member => `<div class="preview-row"><span>${escapeAttr(member.name)}</span><strong>${escapeAttr(member.role || '역할 미정')}</strong></div>`).join('')
+        : '<p>팀원을 입력하면 이곳에 표시됩니다.</p>';
+    }
+
+    document.getElementById('addMember').addEventListener('click', () => {
+      createMemberRow();
+      updatePreview();
+    });
+
+    document.getElementById('fillSample').addEventListener('click', () => {
+      fillForm(sampleSetup);
+      setNotice('샘플을 채웠어요');
+    });
+
+    document.getElementById('openHome').addEventListener('click', () => {
+      location.href = 'project_room_home_linked.html';
+    });
+
+    form.addEventListener('input', updatePreview);
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = readForm();
+      if (!data.projectName) return setNotice('프로젝트명을 입력해주세요');
+      if (!data.members.length) return setNotice('팀원을 1명 이상 입력해주세요');
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      location.href = 'project_room_home_linked.html';
+    });
+
+    fillForm(loadSetup() || setupWithDefaultDates({
+      projectName: '',
+      members: [
+        { name: '', role: 'PM' },
+        { name: '', role: '' },
+        { name: '', role: '' }
+      ]
+    }));
+  </script>
+</body>
+</html>
